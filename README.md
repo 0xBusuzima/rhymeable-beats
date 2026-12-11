@@ -140,6 +140,57 @@ Every track is cleared for commercial use. Credits and licences:
 | beat_cc30.mp3 | What's On Your Mind | Nada Funk | [CC BY-SA 3.0](https://archive.org/details/jamendo-264280) |
 | beat_cc31.mp3 | Notebook Days | Adi Rambo | [CC BY 3.0](https://archive.org/details/jamendo-375506) |
 | beat_cc32.mp3 | Soul Session | Sevennotes | [CC BY 3.0](https://archive.org/details/jamendo-454854) |
+| beat_pn03.mp3 | Stoop Talk | podnebo prod. | [CC BY 3.0](https://archive.org/details/jamendo-381345) |
+| beat_ar33.mp3 | Boom Box | Adi Rambo | [CC BY 3.0](https://archive.org/details/jamendo-395181) |
+| beat_ar34.mp3 | Concrete Jungle | Adi Rambo | [CC BY 3.0](https://archive.org/details/jamendo-381654) |
+| beat_ar35.mp3 | Fire Escape | Adi Rambo | [CC BY 3.0](https://archive.org/details/jamendo-388434) |
+| beat_ar37.mp3 | Dusty Crates | Adi Rambo | [CC BY 3.0](https://archive.org/details/jamendo-370431) |
+| beat_pn13.mp3 | Paper Lanterns | podnebo prod. | [CC BY 3.0](https://archive.org/details/jamendo-375553) |
+| beat_pn16.mp3 | Silk Road | podnebo prod. | [CC BY 3.0](https://archive.org/details/jamendo-390259) |
+| beat_ar41.mp3 | Cold Streets | Adi Rambo | [CC BY 3.0](https://archive.org/details/jamendo-389213) |
+| beat_pn19.mp3 | Red Line | podnebo prod. | [CC BY 3.0](https://archive.org/details/jamendo-369992) |
+| beat_pn20.mp3 | Night Vision | podnebo prod. | [CC BY 3.0](https://archive.org/details/jamendo-397126) |
+| beat_ar42.mp3 | Heavy Chain | Adi Rambo | [CC BY 3.0](https://archive.org/details/jamendo-385556) |
+| beat_ar43.mp3 | Smoke Screen | Adi Rambo | [CC BY 3.0](https://archive.org/details/jamendo-368841) |
+| beat_pn32.mp3 | Under Pressure | podnebo prod. | [CC BY 3.0](https://archive.org/details/jamendo-402146) |
+| beat_pn01.mp3 | Chalk Dust | podnebo prod. | [CC BY 3.0](https://archive.org/details/jamendo-342635) |
+| beat_pn02.mp3 | Back Alley | podnebo prod. | [CC BY 3.0](https://archive.org/details/jamendo-399389) |
+| beat_pn04.mp3 | Rooftop Cypher | podnebo prod. | [CC BY 3.0](https://archive.org/details/jamendo-382383) |
+| beat_ar32.mp3 | Brick Wall | Adi Rambo | [CC BY 3.0](https://archive.org/details/jamendo-385253) |
+| beat_pn05.mp3 | Old Records | podnebo prod. | [CC BY 3.0](https://archive.org/details/jamendo-341427) |
+| beat_pn06.mp3 | Basement Tapes | podnebo prod. | [CC BY 3.0](https://archive.org/details/jamendo-395368) |
+| beat_ar36.mp3 | Block Party | Adi Rambo | [CC BY 3.0](https://archive.org/details/jamendo-375919) |
+| beat_pn07.mp3 | Park Bench | podnebo prod. | [CC BY 3.0](https://archive.org/details/jamendo-385880) |
+| beat_ar38.mp3 | Metro Card | Adi Rambo | [CC BY 3.0](https://archive.org/details/jamendo-385848) |
+| beat_pn08.mp3 | Cassette Deck | podnebo prod. | [CC BY 3.0](https://archive.org/details/jamendo-344883) |
+| beat_pn09.mp3 | Turntable | podnebo prod. | [CC BY 3.0](https://archive.org/details/jamendo-378364) |
+| beat_ar39.mp3 | Graffiti Wall | Adi Rambo | [CC BY 3.0](https://archive.org/details/jamendo-370942) |
+| beat_ar40.mp3 | Sidewalk Chalk | Adi Rambo | [CC BY 3.0](https://archive.org/details/jamendo-384030) |
+| beat_pn10.mp3 | Late Bus | podnebo prod. | [CC BY 3.0](https://archive.org/details/jamendo-356087) |
+| beat_pn11.mp3 | Vinyl Night | podnebo prod. | [CC BY 3.0](https://archive.org/details/jamendo-383404) |
+| beat_pn12.mp3 | Rainy Window | podnebo prod. | [CC BY 3.0](https://archive.org/details/jamendo-396926) |
+| beat_pn14.mp3 | Slow Coffee | podnebo prod. | [CC BY 3.0](https://archive.org/details/jamendo-393298) |
+| beat_pn15.mp3 | Velvet Hour | podnebo prod. | [CC BY 3.0](https://archive.org/details/jamendo-371508) |
+| beat_pn17.mp3 | Golden Light | podnebo prod. | [CC BY 3.0](https://archive.org/details/jamendo-390511) |
+| beat_pn18.mp3 | Moonlit Drive | podnebo prod. | [CC BY 3.0](https://archive.org/details/jamendo-343788) |
+| beat_pn21.mp3 | Iron Gate | podnebo prod. | [CC BY 3.0](https://archive.org/details/jamendo-402631) |
+| beat_ar44.mp3 | Concrete Pulse | Adi Rambo | [CC BY 3.0](https://archive.org/details/jamendo-387887) |
+| beat_ar45.mp3 | Ghost Town | Adi Rambo | [CC BY 3.0](https://archive.org/details/jamendo-377921) |
+| beat_pn22.mp3 | Dark Alley | podnebo prod. | [CC BY 3.0](https://archive.org/details/jamendo-327031) |
+| beat_pn23.mp3 | Steel Rain | podnebo prod. | [CC BY 3.0](https://archive.org/details/jamendo-392408) |
+| beat_pn24.mp3 | Lockdown | podnebo prod. | [CC BY 3.0](https://archive.org/details/jamendo-336302) |
+| beat_ar46.mp3 | Hard Reset | Adi Rambo | [CC BY 3.0](https://archive.org/details/jamendo-372391) |
+| beat_ar47.mp3 | Static | Adi Rambo | [CC BY 3.0](https://archive.org/details/jamendo-381306) |
+| beat_ar48.mp3 | Shadow Run | Adi Rambo | [CC BY 3.0](https://archive.org/details/jamendo-361887) |
+| beat_pn25.mp3 | Black Ops | podnebo prod. | [CC BY 3.0](https://archive.org/details/jamendo-389751) |
+| beat_pn26.mp3 | High Voltage | podnebo prod. | [CC BY 3.0](https://archive.org/details/jamendo-296291) |
+| beat_pn27.mp3 | Redline Rush | podnebo prod. | [CC BY 3.0](https://archive.org/details/jamendo-385586) |
+| beat_pn28.mp3 | Wolf Pack | podnebo prod. | [CC BY 3.0](https://archive.org/details/jamendo-399761) |
+| beat_ar49.mp3 | Dead End | Adi Rambo | [CC BY 3.0](https://archive.org/details/jamendo-373322) |
+| beat_pn29.mp3 | Nightfall | podnebo prod. | [CC BY 3.0](https://archive.org/details/jamendo-266172) |
+| beat_pn30.mp3 | Gravity | podnebo prod. | [CC BY 3.0](https://archive.org/details/jamendo-400119) |
+| beat_pn31.mp3 | Blackout | podnebo prod. | [CC BY 3.0](https://archive.org/details/jamendo-311995) |
+| beat_ar50.mp3 | Cold Front | Adi Rambo | [CC BY 3.0](https://archive.org/details/jamendo-386449) |
 
 CC BY and CC BY-SA tracks are used under their licence with the attribution above; the beat_cc files are trimmed and mastered (loudness, bass), and those under CC BY-SA are shared under the same licence. Please check each licence link before reusing a track.
 
