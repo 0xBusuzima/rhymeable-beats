@@ -2,7 +2,7 @@
 :root {
   --bg: #0B0B0E; --bg-2: #121216; --bg-3: #1A1A20; --surface: #16161C; --surface-2: #20202A;
   --gold: #E8B339; --gold-light: #F5C95B; --copper: #D9883E; --rose: #E0556E;
-  --text: #FFFFFF; --text-2: #A8A29A; --text-3: #6E6A62; --border: #2A2A31;
+  --text: #FFFFFF; --text-2: #A8A29A; --text-3: #8F8A80; --border: #2A2A31;
   --gold-glow: rgba(232, 179, 57, 0.30); --maxw: 1180px; --radius: 16px; --radius-lg: 24px;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --font-display: 'Space Grotesk', system-ui, sans-serif; --font-body: 'Inter', system-ui, sans-serif;
@@ -57,7 +57,7 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.
 
 /* Breadcrumb */
 .crumb { padding-top: 40px; font-size: 14px; color: var(--text-3); }
-.crumb a { color: var(--gold); }
+.crumb a { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
 
 /* Document / article */
 .doc { max-width: 760px; margin: 0 auto; padding: 24px 0 40px; }
@@ -83,7 +83,7 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.
 .doc blockquote.bars p { margin: 0; font-size: 18px; line-height: 1.7; }
 .doc .qa { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 22px; margin: 20px 0; }
 .doc .qa h3 { margin-top: 0; }
-.doc .cta-box { margin: 40px 0 0; padding: 28px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--gold-glow); text-align: center; }
+.doc .cta-box { --text-2: #C9C3BA; margin: 40px 0 0; padding: 28px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--gold-glow); text-align: center; }
 .doc .cta-box h3 { margin: 0 0 14px; }
 .doc code { font-family: ui-monospace, 'SFMono-Regular', Consolas, monospace; font-size: .9em; background: var(--surface-2); border-radius: 6px; padding: 1px 6px; color: var(--text); }
 .doc pre { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; margin: 0 0 20px; overflow-x: auto; font-size: 14px; line-height: 1.55; color: #D9D6CF; }
@@ -145,7 +145,7 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.
 }
 .beat-dl:hover, .beat-lock:hover { color: var(--gold); border-color: var(--gold); }
 /* Pro rows carry no player, so the audio column collapses. */
-.beat.is-pro { grid-template-columns: 58px minmax(0, 1fr) auto; opacity: .72; }
+.beat.is-pro { grid-template-columns: 58px minmax(0, 1fr) auto; opacity: .92; }
 .beat.is-pro .beat-bpm { color: var(--text-2); }
 @media (max-width: 860px) {
   .beat, .beat.is-pro { grid-template-columns: 52px minmax(0, 1fr); row-gap: 12px; }
