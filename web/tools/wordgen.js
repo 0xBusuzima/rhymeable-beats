@@ -127,7 +127,8 @@
     const box = mk('div', 'wg-after');
     box.setAttribute('role', 'note');
     const shot = mk('img', 'wg-after-shot');
-    shot.src = `/tools/img/wg-app-${lang === 'uk' || lang === 'it' ? 'en' : lang}.webp`; // no Ukrainian or Italian screenshot yet shot.width = 120; shot.height = 120; shot.alt = ''; shot.decoding = 'async';
+    shot.src = `/tools/img/wg-app-${lang === 'uk' || lang === 'it' ? 'en' : lang}.webp`; // no Ukrainian or Italian screenshot yet
+    shot.width = 120; shot.height = 120; shot.alt = ''; shot.decoding = 'async';
     const text = mk('div', 'wg-after-text');
     const h3 = mk('h3'); h3.textContent = h;
     const pp = mk('p'); pp.textContent = body;

@@ -169,6 +169,7 @@
     raf = requestAnimationFrame(tick);
   }
   function startTimer() {
+    openSound();
     total = Number(secSel.value) * 1000;
     end = performance.now() + total;
     timerBtn.textContent = UI.stop;
@@ -183,9 +184,16 @@
     bar.style.transform = 'scaleX(0)';
   }
   let ctx = null;
-  function beep() {
+  /** iPhones only play sound from a context opened inside a tap, so the timer button opens it and beep() reuses it. */
+  function openSound() {
     try {
       ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.state !== 'running') ctx.resume().catch(() => {});
+    } catch {}
+  }
+  function beep() {
+    openSound();
+    try {
       const o = ctx.createOscillator(), g = ctx.createGain();
       o.frequency.value = 880;
       g.gain.setValueAtTime(0.25, ctx.currentTime);

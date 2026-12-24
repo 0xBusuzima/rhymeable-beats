@@ -74,7 +74,9 @@ function getJson(path) {
     .catch(own)
     .finally(() => clearTimeout(timer));
 }
-const loadRhymes = (lang) => getJson('/tools/rhymes/' + lang + '.json');
+const rhymeLists = {};
+/** One download per language: the start tap must reach audio.play() without waiting for the network. */
+const loadRhymes = (lang) => (rhymeLists[lang] ||= getJson('/tools/rhymes/' + lang + '.json').catch((e) => { delete rhymeLists[lang]; throw e; }));
 
 /** Deals AABB sequences without repeating a word until the pool runs dry. */
 function makeDealer(groupsByGenre, genre) {
