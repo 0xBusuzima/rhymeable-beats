@@ -118,7 +118,7 @@
     const desktop = !ios && !android;
     const ref = encodeURIComponent('utm_source=rhymeable.com&utm_medium=wordgen&utm_campaign=after_session');
     const PLAY = `https://play.google.com/store/apps/details?id=com.rhymeable.app&referrer=${ref}`;
-    const IOS = 'https://apps.apple.com/app/id6821671785';
+    const IOS = `https://apps.apple.com/app/id6821671785?pt=129598630&ct=wordgen_${lang}&mt=8`;
     const RU = 'https://www.rustore.ru/catalog/app/com.rhymeable.app';
     const links = ios ? [[btn, IOS, 'appstore', 1]]
       : android ? [[btn, PLAY, 'play', 1], ...(lang === 'ru' ? [['RuStore', RU, 'rustore', 0]] : [])]
