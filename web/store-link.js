@@ -70,15 +70,33 @@
     return parts.join('&');
   }
 
+  /**
+   * The App Store version of the same thing (AEO-4b). App Store Connect ->
+   * Analytics -> Campaigns lists a campaign only after 5 installs and takes
+   * 30 characters, so the tag is source + page language ("google_ru"), not the
+   * page; GA4's store_click_appstore already says which page. pt is Apple's
+   * public provider number, not a secret.
+   */
+  function appStoreLink(web, ref) {
+    if (/[?&](pt|ct)=/.test(web)) return web;
+    var q = new URLSearchParams(ref);
+    var lang = (document.documentElement.lang || 'en').toLowerCase().replace(/[^a-z-]/g, '');
+    var name = q.get('utm_medium') === 'website' ? lang : q.get('utm_campaign') || lang;
+    var ct = (q.get('utm_source') + '_' + name).slice(0, 30);
+    return web + (web.indexOf('?') === -1 ? '?' : '&') + 'pt=129598630&ct=' + encodeURIComponent(ct) + '&mt=8';
+  }
+
   function decorate() {
     var ref = referrer();
+    var apple = document.querySelectorAll('a[href*="apps.apple.com/"][href*="id6821671785"]');
+    for (var j = 0; j < apple.length; j++) apple[j].href = appStoreLink(apple[j].href, ref);
     var isAndroid = /android/i.test(navigator.userAgent);
     var isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
       (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     var links = document.querySelectorAll('a[href*="play.google.com/store/apps/details"]');
     for (var i = 0; i < links.length; i++) {
       if (IOS_LIVE && isIOS && !/Google Play/.test(links[i].textContent)) {
-        links[i].href = APP_STORE;
+        links[i].href = appStoreLink(APP_STORE, ref);
         continue;
       }
       var web = links[i].href;
