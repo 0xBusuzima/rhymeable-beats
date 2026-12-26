@@ -1,8 +1,8 @@
 /**
  * Freestyle rap challenge generator (/tools/freestyle-rap-challenge, /ru/fristayl-chellendzh).
  *
- * The page sets data-lang on [data-ch] ("en", "ru", "it" or "es"); words, rhymes and the challenge texts follow it.
- * The Italian (/it/temi-per-freestyle) and Spanish (/es/juego-de-freestyle) pages also offer a "topic" level: one random topic per round.
+ * The page sets data-lang on [data-ch] ("en", "ru", "it", "es", "tr" or "pl"); words, rhymes and the challenge texts follow it.
+ * The Italian (/it/temi-per-freestyle) Spanish (/es/juego-de-freestyle), Turkish (/tr/freestyle-oyunu) and Polish (/pl/gra-freestyle) pages also offer a "topic" level: one random topic per round.
  *
  * A challenge is one rule to follow while improvising, built from the app's own word lists
  * (/tools/words/en.json: easy, medium, hard, topics) and rhyme families (/tools/rhymes/en.json),
@@ -17,12 +17,14 @@
   const levelSel = $('#ch-level'), secSel = $('#ch-seconds');
   const nextBtn = $('#ch-next'), timerBtn = $('#ch-timer'), bar = $('.wg-progress i');
 
-  const lang = ['ru', 'it', 'es'].includes(root.dataset.lang) ? root.dataset.lang : 'en';
+  const lang = ['ru', 'it', 'es', 'tr', 'pl'].includes(root.dataset.lang) ? root.dataset.lang : 'en';
   const UI = {
     en: { stop: 'Stop', start: 'Start timer', time: 'Time', fail: "The challenges didn't load. Check your connection and refresh." },
     ru: { stop: 'Стоп', start: 'Запустить таймер', time: 'Время!', fail: 'Задания не загрузились. Проверь интернет и обнови страницу.' },
     es: { stop: 'Parar', start: 'Iniciar temporizador', time: '¡Tiempo!', fail: 'Los retos no se cargaron. Revisa tu conexión y recarga la página.' },
     it: { stop: 'Stop', start: 'Avvia il timer', time: 'Tempo!', fail: 'Le sfide non si sono caricate. Controlla la connessione e ricarica la pagina.' },
+    tr: { stop: 'Durdur', start: 'Süreyi başlat', time: 'Süre bitti!', fail: 'Görevler yüklenemedi. Bağlantını kontrol edip sayfayı yenile.' },
+    pl: { stop: 'Stop', start: 'Włącz minutnik', time: 'Czas!', fail: 'Wyzwania się nie wczytały. Sprawdź połączenie i odśwież stronę.' },
   }[lang];
   let words = null, families = [];
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
@@ -31,7 +33,7 @@
     while (out.size < Math.min(n, a.length)) out.add(pick(a));
     return [...out];
   };
-  const LETTERS = ({ ru: 'АБВГДЗИКЛМНОПРСТ', it: 'ABCDEFGILMNOPRSTV', es: 'ABCDEFGILMNOPRSTV' }[lang] || 'ABCDEFGHILMNOPRSTW').split('');
+  const LETTERS = ({ ru: 'АБВГДЗИКЛМНОПРСТ', it: 'ABCDEFGILMNOPRSTV', es: 'ABCDEFGILMNOPRSTV', tr: 'ABCÇDEGHİKMNOPSŞTUVYZ', pl: 'ABCDEFGHIJKLMNOPRSTWZ' }[lang] || 'ABCDEFGHILMNOPRSTW').split('');
   const track = (name, params) => { if (typeof gtag === 'function') gtag('event', name, params || {}); };
 
   // Each template returns { t: title, r: rule, w: words to show, s: suggested seconds }.
@@ -136,7 +138,60 @@
       () => { const [a, b] = pickN(words.topics, 2); return { t: 'Cambio de temática', r: 'Empieza con la primera temática. A las cuatro barras pasa a la segunda sin parar.', w: [a, b], s: 60 }; },
     ],
   };
-  const T = { ru: RU, it: IT, es: ES }[lang] || EN;
+  // The same 15 challenges in Turkish and Polish, plus a topic-only level (kept in step with scripts/build-tr-pl-challenge-pages.py).
+  const TR = {
+    topic: [
+      () => ({ t: 'Konu', r: 'Bu konuda durmadan freestyle yap. Zayıf dize sayılır, susmak sayılmaz.', w: [pick(words.topics)], s: 45 }),
+    ],
+    easy: [
+      () => ({ t: 'Üç kelime', r: 'Üç kelimeyi de sekiz bara yerleştir. Ara verme.', w: pickN(words.easy, 3), s: 60 }),
+      () => { const f = pick(families); return { t: 'Kafiye zinciri', r: `Arka arkaya dört bar, hepsi «${f[0]}» kelimesiyle kafiyeli bitsin.`, w: pickN(f.slice(1), 3), s: 30 }; },
+      () => ({ t: 'Konu', r: 'Bu konuda durmadan freestyle yap. Zayıf dize sayılır, susmak sayılmaz.', w: [pick(words.topics)], s: 30 }),
+      () => ({ t: 'Odayı anlat', r: 'Şu an gördüklerin hakkında sekiz bar. Her barda yeni bir eşya.', w: [], s: 45 }),
+      () => { const f = pick(families); return { t: 'Son kelime', r: `İlk barı «${f[0]}» kelimesiyle bitir, sonraki barın sonunda ona kafiye bul. Sonra kendi seçtiğin bir kelimeyle tekrarla.`, w: [f[0]], s: 30 }; },
+    ],
+    medium: [
+      () => ({ t: 'Dört kelime', r: 'Dört kelimenin dördünü de sekiz bara yerleştir, tam bu sırayla.', w: pickN(words.medium, 4), s: 60 }),
+      () => { const f = pick(families.filter((x) => x.length >= 7)); return { t: 'Tek kafiye', r: `Sekiz bar, hepsi «${f[0]}» kelimesiyle kafiyeli bitsin. Aynı kafiye kelimesi iki kez gelmesin.`, w: [f[0]], s: 45 }; },
+      () => ({ t: 'Hikâye', r: 'Bu konuda on iki barlık bir hikâye anlat: giriş, dönüm noktası, final.', w: [pick(words.topics)], s: 60 }),
+      () => ({ t: 'Alfabe', r: 'Arka arkaya dört bara bu harflerle başla, sırayla.', w: pickN(LETTERS, 4), s: 30 }),
+      () => ({ t: 'Savun, karşı çık', r: 'Dört bar bunu savun, sonra ara vermeden dört bar ona karşı çık.', w: [pick(words.medium)], s: 45 }),
+    ],
+    hard: [
+      () => ({ t: 'Zor kelimeler', r: 'Üç kelimeyi yalnız dört bara sığdır. Her biri bir şey anlatsın, sırf laf olsun diye geçmesin.', w: pickN(words.hard, 3), s: 30 }),
+      () => ({ t: '«Ben» yok', r: 'Bu konuda sekiz bar yap ama ben, beni, bana ve benim deme.', w: [pick(words.topics)], s: 45 }),
+      () => { const f = pick(families.filter((x) => x.length >= 7)); return { t: 'Uzun zincir', r: `Arka arkaya on iki bar, hepsi «${f[0]}» ile kafiyeli. İpucu yok, tekrar yok.`, w: [f[0]], s: 60 }; },
+      () => ({ t: 'Diss at', r: 'Karşındaki rakip buymuş gibi sekiz bar diss at. Küfür yok.', w: [pick(words.easy)], s: 45 }),
+      () => { const [a, b] = pickN(words.topics, 2); return { t: 'Konu değiştir', r: 'İlk konuyla başla. Dört bar sonra durmadan ikinciye geç.', w: [a, b], s: 60 }; },
+    ],
+  };
+  const PL = {
+    topic: [
+      () => ({ t: 'Temat', r: 'Nawijaj na ten temat bez przerwy. Słabe wersy się liczą, cisza nie.', w: [pick(words.topics)], s: 45 }),
+    ],
+    easy: [
+      () => ({ t: 'Trzy słowa', r: 'Wpleć wszystkie trzy słowa w osiem taktów. Nie zatrzymuj się między nimi.', w: pickN(words.easy, 3), s: 60 }),
+      () => { const f = pick(families); return { t: 'Łańcuch rymów', r: `Cztery wersy z rzędu, każdy kończy się rymem do słowa „${f[0]}”.`, w: pickN(f.slice(1), 3), s: 30 }; },
+      () => ({ t: 'Temat', r: 'Nawijaj na ten temat bez przerwy. Słabe wersy się liczą, cisza nie.', w: [pick(words.topics)], s: 30 }),
+      () => ({ t: 'Opisz pokój', r: 'Osiem wersów o tym, co teraz widzisz. W każdym nowy przedmiot.', w: [], s: 45 }),
+      () => { const f = pick(families); return { t: 'Ostatnie słowo', r: `Zakończ pierwszy wers słowem „${f[0]}” i zrymuj je na końcu następnego. Potem to samo z własnym słowem.`, w: [f[0]], s: 30 }; },
+    ],
+    medium: [
+      () => ({ t: 'Cztery słowa', r: 'Wszystkie cztery słowa w ośmiu taktach, dokładnie w tej kolejności.', w: pickN(words.medium, 4), s: 60 }),
+      () => { const f = pick(families.filter((x) => x.length >= 7)); return { t: 'Jedna końcówka', r: `Osiem wersów i każdy kończy się rymem do słowa „${f[0]}”. Żadne słowo nie może się powtórzyć.`, w: [f[0]], s: 45 }; },
+      () => ({ t: 'Historia', r: 'Dwanaście wersów, które opowiadają historię na ten temat: początek, zwrot akcji i finał.', w: [pick(words.topics)], s: 60 }),
+      () => ({ t: 'Alfabet', r: 'Zacznij cztery wersy z rzędu od tych liter, po kolei.', w: pickN(LETTERS, 4), s: 30 }),
+      () => ({ t: 'Za i przeciw', r: 'Cztery wersy za, potem cztery przeciw, bez przerwy.', w: [pick(words.medium)], s: 45 }),
+    ],
+    hard: [
+      () => ({ t: 'Trudne słowa', r: 'Wszystkie trzy słowa w zaledwie czterech taktach. Każde ma mieć sens w wersie, a nie tylko dobrze brzmieć.', w: pickN(words.hard, 3), s: 30 }),
+      () => ({ t: 'Bez „ja”', r: 'Osiem wersów na ten temat bez słów ja, mnie, mi i mój.', w: [pick(words.topics)], s: 45 }),
+      () => { const f = pick(families.filter((x) => x.length >= 7)); return { t: 'Długi łańcuch', r: `Dwanaście wersów z rzędu z rymem do słowa „${f[0]}”. Bez podpowiedzi i bez powtórek.`, w: [f[0]], s: 60 }; },
+      () => ({ t: 'Diss', r: 'Osiem wersów dissu, jakby to był twój przeciwnik w bitwie. Bez wulgaryzmów.', w: [pick(words.easy)], s: 45 }),
+      () => { const [a, b] = pickN(words.topics, 2); return { t: 'Zmiana tematu', r: 'Zacznij od pierwszego tematu. Po czterech wersach przejdź do drugiego bez zatrzymywania się.', w: [a, b], s: 60 }; },
+    ],
+  };
+  const T = { ru: RU, it: IT, es: ES, tr: TR, pl: PL }[lang] || EN;
 
   let current = null;
   function show() {
