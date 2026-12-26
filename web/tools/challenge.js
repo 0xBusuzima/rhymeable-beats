@@ -7,7 +7,8 @@
  * A challenge is one rule to follow while improvising, built from the app's own word lists
  * (/tools/words/en.json: easy, medium, hard, topics) and rhyme families (/tools/rhymes/en.json),
  * the same data as the word generator and the trainer. A countdown can run with it; a short tone
- * marks the end. Nothing is uploaded and nothing is stored.
+ * marks the end. A plain drum loop (made here with Web Audio, no file) can play under it, after a bar of count-in.
+ * Nothing is uploaded and nothing is stored.
  */
 (function () {
   const root = document.querySelector('[data-ch]');
@@ -19,13 +20,24 @@
 
   const lang = ['ru', 'it', 'es', 'tr', 'pl'].includes(root.dataset.lang) ? root.dataset.lang : 'en';
   const UI = {
-    en: { stop: 'Stop', start: 'Start timer', time: 'Time', fail: "The challenges didn't load. Check your connection and refresh." },
-    ru: { stop: 'Стоп', start: 'Запустить таймер', time: 'Время!', fail: 'Задания не загрузились. Проверь интернет и обнови страницу.' },
-    es: { stop: 'Parar', start: 'Iniciar temporizador', time: '¡Tiempo!', fail: 'Los retos no se cargaron. Revisa tu conexión y recarga la página.' },
+    en: { stop: 'Stop', start: 'Start timer', drums: ['Drums', 'Off'], time: 'Time', fail: "The challenges didn't load. Check your connection and refresh." },
+    ru: { stop: 'Стоп', start: 'Запустить таймер', drums: ['Барабаны', 'Выкл.'], time: 'Время!', fail: 'Задания не загрузились. Проверь интернет и обнови страницу.' },
+    es: { stop: 'Parar', start: 'Iniciar temporizador', drums: ['Batería', 'No'], time: '¡Tiempo!', fail: 'Los retos no se cargaron. Revisa tu conexión y recarga la página.' },
     it: { stop: 'Stop', start: 'Avvia il timer', time: 'Tempo!', fail: 'Le sfide non si sono caricate. Controlla la connessione e ricarica la pagina.' },
-    tr: { stop: 'Durdur', start: 'Süreyi başlat', time: 'Süre bitti!', fail: 'Görevler yüklenemedi. Bağlantını kontrol edip sayfayı yenile.' },
-    pl: { stop: 'Stop', start: 'Włącz minutnik', time: 'Czas!', fail: 'Wyzwania się nie wczytały. Sprawdź połączenie i odśwież stronę.' },
+    tr: { stop: 'Durdur', start: 'Süreyi başlat', drums: ['Davul', 'Kapalı'], time: 'Süre bitti!', fail: 'Görevler yüklenemedi. Bağlantını kontrol edip sayfayı yenile.' },
+    pl: { stop: 'Stop', start: 'Włącz minutnik', drums: ['Perkusja', 'Wył.'], time: 'Czas!', fail: 'Wyzwania się nie wczytały. Sprawdź połączenie i odśwież stronę.' },
   }[lang];
+  // Added here and not in the markup, so all pages get it from one place. Italian has no `drums` yet:
+  // that page is in a title test until 23 Jan 2027.
+  let drumSel = null;
+  if (UI.drums) {
+    const label = document.createElement('label');
+    label.append(UI.drums[0]);
+    drumSel = document.createElement('select');
+    drumSel.append(new Option(UI.drums[1], '0'), ...[75, 85, 95, 110].map((n) => new Option(`${n} BPM`, n)));
+    label.append(drumSel);
+    $('.wg-controls').append(label);
+  }
   let words = null, families = [];
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
   const pickN = (a, n) => {
@@ -217,7 +229,7 @@
   const fmt = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   let raf = 0, end = 0, total = 0;
   function tick() {
-    const left = Math.max(0, end - performance.now());
+    const left = Math.min(total, Math.max(0, end - performance.now())); // more than total only during the count-in
     timeEl.textContent = fmt(Math.ceil(left / 1000));
     bar.style.transform = `scaleX(${1 - left / total})`;
     if (left <= 0) { stopTimer(); timeEl.textContent = UI.time; beep(); track('challenge_done', { level: levelSel.value }); return; }
@@ -226,14 +238,15 @@
   function startTimer() {
     openSound();
     total = Number(secSel.value) * 1000;
-    end = performance.now() + total;
+    end = performance.now() + total + startDrums();
     timerBtn.textContent = UI.stop;
     timerBtn.dataset.on = '1';
     raf = requestAnimationFrame(tick);
-    track('challenge_timer', { seconds: Number(secSel.value) });
+    track('challenge_timer', { seconds: Number(secSel.value), drums: drumSel ? Number(drumSel.value) : 0 });
   }
   function stopTimer() {
     cancelAnimationFrame(raf);
+    clearInterval(drumLoop);
     timerBtn.textContent = UI.start;
     delete timerBtn.dataset.on;
     bar.style.transform = 'scaleX(0)';
@@ -259,6 +272,62 @@
     } catch {}
   }
 
+  // ---- drums: the same pattern as the last-word game (lastword.js) ----
+  let drumLoop = 0, noise = null;
+  function env(g, time, peak, len) {
+    g.gain.setValueAtTime(0.0001, time);
+    g.gain.exponentialRampToValueAtTime(peak, time + 0.003);
+    g.gain.exponentialRampToValueAtTime(0.0001, time + len);
+  }
+  function tone(time, from, to, peak, len) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.setValueAtTime(from, time);
+    o.frequency.exponentialRampToValueAtTime(to, time + len);
+    env(g, time, peak, len);
+    o.connect(g).connect(ctx.destination);
+    o.start(time); o.stop(time + len + 0.02);
+  }
+  function hiss(time, freq, peak, len) {
+    if (!noise) {
+      noise = ctx.createBuffer(1, ctx.sampleRate * 0.3, ctx.sampleRate);
+      const d = noise.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    s.buffer = noise; f.type = 'highpass'; f.frequency.value = freq;
+    env(g, time, peak, len);
+    s.connect(f).connect(g).connect(ctx.destination);
+    s.start(time); s.stop(time + len + 0.02);
+  }
+  /** Starts the loop and returns the length of the count-in in milliseconds (0 without drums). */
+  function startDrums() {
+    clearInterval(drumLoop);
+    const bpm = drumSel ? Number(drumSel.value) : 0;
+    if (!bpm || !ctx) return 0;
+    const len = 60 / bpm;
+    let t0 = 0, n = 0;
+    const loop = () => {
+      if (ctx.state !== 'running') return; // the browser is still opening the sound
+      if (!t0) t0 = ctx.currentTime + 0.05;
+      while (t0 + n * len < ctx.currentTime + 0.15) {
+        const time = t0 + n * len, beat = n % 4;
+        if (n < 4) tone(time, beat === 3 ? 1500 : 1000, beat === 3 ? 1400 : 950, 0.35, 0.05);
+        else {
+          if (beat === 0 || beat === 2) tone(time, 150, 45, 0.9, 0.22);
+          if (beat === 2) tone(time + len / 2, 150, 45, 0.6, 0.18);
+          if (beat === 1 || beat === 3) { hiss(time, 1400, 0.5, 0.16); tone(time, 220, 160, 0.25, 0.09); }
+          hiss(time, 7000, 0.14, 0.04);
+          hiss(time + len / 2, 7000, 0.09, 0.04);
+        }
+        n++;
+      }
+    };
+    loop();
+    drumLoop = setInterval(loop, 25);
+    return 4 * len * 1000 + 50;
+  }
+
+  if (drumSel) drumSel.addEventListener('change', () => { if (timerBtn.dataset.on) stopTimer(); });
   nextBtn.addEventListener('click', show);
   timerBtn.addEventListener('click', () => (timerBtn.dataset.on ? stopTimer() : startTimer()));
   secSel.addEventListener('change', () => { if (!timerBtn.dataset.on) timeEl.textContent = fmt(Number(secSel.value)); });
