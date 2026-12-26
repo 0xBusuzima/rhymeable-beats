@@ -178,7 +178,7 @@
     ],
     medium: [
       () => ({ t: 'Cztery słowa', r: 'Wszystkie cztery słowa w ośmiu taktach, dokładnie w tej kolejności.', w: pickN(words.medium, 4), s: 60 }),
-      () => { const f = pick(families.filter((x) => x.length >= 7)); return { t: 'Jedna końcówka', r: `Osiem wersów i każdy kończy się rymem do słowa „${f[0]}”. Żadne słowo nie może się powtórzyć.`, w: [f[0]], s: 45 }; },
+      () => { const f = pick(families.filter((x) => x.length >= 7)); return { t: 'Jeden rym', r: `Osiem wersów i każdy kończy się rymem do słowa „${f[0]}”. Rymowane słowa nie mogą się powtarzać.`, w: [f[0]], s: 45 }; },
       () => ({ t: 'Historia', r: 'Dwanaście wersów, które opowiadają historię na ten temat: początek, zwrot akcji i finał.', w: [pick(words.topics)], s: 60 }),
       () => ({ t: 'Alfabet', r: 'Zacznij cztery wersy z rzędu od tych liter, po kolei.', w: pickN(LETTERS, 4), s: 30 }),
       () => ({ t: 'Za i przeciw', r: 'Cztery wersy za, potem cztery przeciw, bez przerwy.', w: [pick(words.medium)], s: 45 }),
