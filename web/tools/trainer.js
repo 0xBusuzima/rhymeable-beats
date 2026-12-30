@@ -63,6 +63,47 @@ async function beatSource(path) {
   return ok ? path : mirror;
 }
 
+// The demo needs 21 seconds of a 5 MB track. Streaming it stalled on weak networks: 2-29 Dec 2026 only 52% of the people
+// who started in Russia reached bar 8, against 73% in Turkey, Poland, Italy and Germany. So the page fetches a 385 KB
+// excerpt (same start, same timing) in full before playing. Each address gets 6 s without new bytes, then the next one.
+const CLIP_MIRROR = 'https://cdn.jsdelivr.net/gh/0xBusuzima/rhymeable-beats@main/web';
+async function fetchWhole(url) {
+  const ctrl = new AbortController();
+  let timer = setTimeout(() => ctrl.abort(), 6000);
+  try {
+    const r = await fetch(url, { signal: ctrl.signal });
+    if (!r.ok) throw new Error(String(r.status));
+    const parts = [];
+    let size = 0;
+    const reader = r.body.getReader();
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      parts.push(value);
+      size += value.length;
+      clearTimeout(timer);
+      timer = setTimeout(() => ctrl.abort(), 6000);
+    }
+    if (size < (Number(r.headers.get('content-length')) || 200000)) throw new Error('short');
+    return URL.createObjectURL(new Blob(parts, { type: 'audio/mpeg' }));
+  } finally {
+    clearTimeout(timer);
+  }
+}
+async function loadBeat(clip, full) {
+  const tries = [[window.RHY_CDN && window.RHY_CDN + clip, 'clip_cdn'], [clip, 'clip'], [CLIP_MIRROR + clip, 'clip_mirror']];
+  for (const [url, host] of clip ? tries : []) {
+    if (!url) continue;
+    try {
+      return { url: await fetchWhole(url), host };
+    } catch (e) {
+      /* next address */
+    }
+  }
+  const url = await beatSource(full).catch(() => full); // last resort: stream the whole track, as before
+  return { url, host: url === full ? 'primary' : 'mirror' };
+}
+
 /** Russian pages set RHY_CDN (scripts/ru-cdn.py): some home networks there cut our own downloads part way. */
 function getJson(path) {
   const own = () => fetch(path).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); });
@@ -239,17 +280,19 @@ export function mountTrainer(root) {
     go.disabled = true;
     status.textContent = s.loading;
     status.hidden = false;
-    let src = s.beat;
+    let beat = null;
     try {
       deal = makeDealer(await loadRhymes(langSel.value), s.genre);
-      src = await beatReady;
-      audio = new Audio(src);
+      beat = await beatOnce();
+      audio = new Audio(beat.url);
       audio.preload = 'auto';
       audio.addEventListener('ended', finish);
       await audio.play();
     } catch (e) {
-      status.textContent = s.error;
+      track('web_trainer_error', { why: e.name || 'error', beat_host: beat ? beat.host : 'none', rhyme_lang: langSel.value });
       go.disabled = false;
+      // The beat arrived too long after the tap and the browser wants a new one: everything is loaded, so just let them tap.
+      status.textContent = e.name === 'NotAllowedError' ? '' : s.error;
       return;
     }
     status.hidden = true;
@@ -261,7 +304,7 @@ export function mountTrainer(root) {
     root.classList.add('is-running');
     langSel.disabled = true;
     go.disabled = true; // the demo runs its 8 bars; the way out is the app
-    track('web_trainer_start', { rhyme_lang: langSel.value, beat: s.beatId, beat_host: src === s.beat ? 'primary' : 'mirror' });
+    track('web_trainer_start', { rhyme_lang: langSel.value, beat: s.beatId, beat_host: beat.host });
     raf = requestAnimationFrame(frame);
   }
 
@@ -278,10 +321,16 @@ export function mountTrainer(root) {
   );
 
   hudBars.textContent = barsText(0);
-  const beatReady = beatSource(s.beat).catch(() => s.beat);
+  let beatReady = null;
+  const beatOnce = () => (beatReady ||= loadBeat(s.clip, s.beat));
   if (demoDone()) {
     showDone(s.againTitle);
+  } else {
+    beatOnce();
   }
+  window.addEventListener('pagehide', () => {
+    if (running) track('web_trainer_quit', { bars: barsDone, value: barsDone, rhyme_lang: langSel.value, transport_type: 'beacon' });
+  });
   loadRhymes(langSel.value)
     .then((g) => paint(makeDealer(g, s.genre)()))
     .catch(() => {});
