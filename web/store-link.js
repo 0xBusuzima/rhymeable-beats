@@ -139,9 +139,56 @@
     if (store) window.gtag('event', 'store_click_' + store, { transport_type: 'beacon' });
   }, true);
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', decorate);
-  } else {
+  /**
+   * Phones: on the tool pages the Start button sits one to two screens down, under the introduction (30 Dec 2026:
+   * 1,110-1,430 px on a 375 px phone). While it is out of sight below, a copy of it stays at the bottom of the screen;
+   * a tap scrolls to the tool and presses the real button. No layout shift, and the page's own text is untouched.
+   */
+  function toolJump() {
+    var go = document.querySelector('[data-tr="go"], [data-wg="go"], #ch-next, [data-lw="go"], [data-bt="go"]');
+    if (!go || !window.matchMedia('(max-width: 760px)').matches) return;
+    var box = go.closest('section') || go;
+    var jump = document.createElement('button');
+    jump.type = 'button';
+    jump.className = 'btn btn-primary';
+    jump.id = 'tool-jump';
+    jump.textContent = go.textContent.trim();
+    jump.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));' +
+      'z-index:90;min-width:220px;justify-content:center;box-shadow:0 8px 28px rgba(0,0,0,.6)';
+    function place() {
+      jump.hidden = go.hidden || go.getBoundingClientRect().top < window.innerHeight - 24;
+      jump.style.display = jump.hidden ? 'none' : '';
+    }
+    function leave() {
+      window.removeEventListener('scroll', place);
+      window.removeEventListener('resize', place);
+      jump.remove();
+    }
+    function press(tries) {
+      if (!go.disabled) go.click();
+      else if (tries) setTimeout(function () { press(tries - 1); }, 100); // the word list is still on its way
+    }
+    jump.addEventListener('click', function () {
+      leave();
+      var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: box.getBoundingClientRect().top + window.pageYOffset - 76, behavior: calm ? 'auto' : 'smooth' });
+      press(40);
+      if (typeof window.gtag === 'function') window.gtag('event', 'tool_jump');
+    });
+    go.addEventListener('click', leave);
+    window.addEventListener('scroll', place, { passive: true });
+    window.addEventListener('resize', place);
+    document.body.appendChild(jump);
+    place();
+  }
+
+  function ready() {
     decorate();
+    toolJump();
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', ready);
+  } else {
+    ready();
   }
 })();
