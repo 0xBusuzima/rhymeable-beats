@@ -107,6 +107,17 @@
     uk: ['Хочеш, щоб слова лягали точно в біт?', 'У застосунку Rhymeable рими з’являються під справжній біт якраз перед тим, як вони потрібні, тож не треба зупинятися, щоб подумати. 185 бітів, 8 мов, безкоштовно на Android та iPhone.', 'Завантажити безкоштовно', 'Скануй камерою телефона'],
     it: ['Vuoi che le parole cadano a tempo sul beat?', "Nell'app Rhymeable le rime cadono su un beat vero proprio prima che ti servano, così non ti fermi a pensare. 185 basi, gratis su Android e iPhone.", "Scarica l'app gratis", 'Inquadra con il telefono'],
   };
+  // v3 (30 Dec 2026): v2 worked (28 of 354 viewers clicked, 2-29 Dec), but 24% of the people who try the web trainer go
+  // on to a store, so the card also offers the trainer: one tap, no install.
+  const TRAINER = {
+    en: ['/tools/freestyle-trainer', 'or try 8 bars here, in the browser'],
+    ru: ['/ru/trenazher-fristayla', 'или попробуй 8 тактов прямо в браузере'],
+    tr: ['/tr/freestyle-antrenmani', 'ya da tarayıcıda 8 bar dene'],
+    es: ['/es/entrenador-freestyle', 'o prueba 8 barras en el navegador'],
+    pl: ['/pl/trener-freestyle', 'albo spróbuj 8 taktów w przeglądarce'],
+    uk: ['/uk/trenazher-fristaylu', 'або спробуй 8 тактів просто в браузері'],
+    it: ['/it/allenamento-freestyle', 'oppure prova 8 barre nel browser'],
+  };
   let runWords = 0, offered = false;
   function offerApp(why) {
     if (offered || !AFTER[lang]) return;
@@ -136,10 +147,15 @@
     links.forEach(([label, href, store, primary]) => {
       const a = mk('a', primary ? 'btn btn-primary' : 'btn btn-secondary');
       a.href = href; a.target = '_blank'; a.rel = 'noopener'; a.textContent = label;
-      a.addEventListener('click', () => track('word_gen_cta', { store, placement: 'after', variant: 'v2', transport_type: 'beacon' }));
+      a.addEventListener('click', () => track('word_gen_cta', { store, placement: 'after', variant: 'v3', transport_type: 'beacon' }));
       row.appendChild(a);
     });
-    text.append(h3, pp, row);
+    const alt = mk('p'), go = mk('a');
+    alt.style.margin = '10px 0 0';
+    go.href = TRAINER[lang][0]; go.textContent = TRAINER[lang][1];
+    go.addEventListener('click', () => track('word_gen_trainer', { variant: 'v3', transport_type: 'beacon' }));
+    alt.appendChild(go);
+    text.append(h3, pp, row, alt);
     box.append(shot, text);
     if (desktop) {
       const qr = mk('figure', 'wg-after-qr');
@@ -149,7 +165,7 @@
       box.appendChild(qr);
     }
     el.history.insertAdjacentElement('afterend', box);
-    track('word_gen_cta_view', { placement: 'after', why, variant: 'v2', device: desktop ? 'desktop' : 'mobile' });
+    track('word_gen_cta_view', { placement: 'after', why, variant: 'v3', device: desktop ? 'desktop' : 'mobile' });
   }
   function nextWord(manual) {
     if (!data) return;
