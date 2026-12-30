@@ -192,6 +192,8 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.
 .chip:hover { border-color: var(--gold); color: var(--gold); }
 .result-links { margin-top: 18px; font-size: 14px; color: var(--text-2); }
 .result-links a { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
+/* links inside running text that had no link look at all (30 Dec 2026) */
+.wg-note a, .wg-after p a:not(.btn), .lead a:not(.btn), details p a:not(.btn) { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
 .tap { margin-top: 22px; border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 20px; }
 .tap summary { cursor: pointer; font-family: var(--font-display); font-weight: 600; }
 .tap p { margin-top: 12px; color: var(--text-2); font-size: 14px; }
